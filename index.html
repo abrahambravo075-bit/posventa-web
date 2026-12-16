@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asistente Virtual de Posventa — Consola de Pruebas</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#000B70',
+              dark: '#00074D',
+              light: '#1A2694',
+              soft: '#EEF0FA',
+            },
+            sand: {
+              DEFAULT: '#B4A792',
+              dark: '#968872',
+              light: '#F4F1EC',
+              border: '#DFD8CC',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Barra superior corporativa -->
+  <header class="bg-navy text-white shadow-sm border-b border-navy-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-sand/40 flex items-center justify-center shrink-0">
+          <!-- Icono corporativo -->
+          <svg class="w-6 h-6 text-sand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Coordinación de Posventa</h1>
+          <p class="text-xs text-slate-300">Consola de validación de flujo, garantías, escalamientos y Google Sheets</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="headerModeBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-sand/20 text-sand border border-sand/40">
+          <span id="headerStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="headerStatusText">Modo Simulación Local</span>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenedor principal de dos columnas -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUMNA IZQUIERDA: Widget de Chat (7 columnas en desktop) -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col h-[680px] max-h-[82vh] overflow-hidden">
+        
+        <!-- Encabezado del widget de chat -->
+        <div class="px-5 py-4 bg-white border-b border-slate-200 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="relative">
+              <div class="w-10 h-10 rounded-full bg-navy text-white font-semibold flex items-center justify-center text-sm">
+                PV
+              </div>
+              <span id="chatAvatarDot" class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white"></span>
+            </div>
+            <div>
+              <h2 class="font-semibold text-slate-900 text-base">Asistente Virtual de Posventa</h2>
+              <p id="chatSubtitle" class="text-xs text-slate-500">Simulador local activo • Respuesta inmediata</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="reiniciarConversacion()"
+            class="px-3 py-2 rounded-xl text-xs font-medium text-navy bg-navy-soft hover:bg-navy hover:text-white transition-colors cursor-pointer"
+          >
+            Reiniciar chat
+          </button>
+        </div>
+
+        <!-- Historial de mensajes -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 bg-[#F8FAFC]">
+          <!-- Los mensajes se insertan dinámicamente -->
+        </div>
+
+        <!-- Chips de respuesta rápida -->
+        <div class="px-4 py-2.5 bg-sand-light/60 border-t border-sand-border/60 flex items-center gap-2 overflow-x-auto">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-sand-dark shrink-0">Atajos:</span>
+          <button type="button" onclick="enviarRapido('1')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-border text-slate-700 hover:border-navy hover:text-navy transition-colors cursor-pointer">
+            1. Garantía / Falla
+          </button>
+          <button type="button" onclick="enviarRapido('2')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-border text-slate-700 hover:border-navy hover:text-navy transition-colors cursor-pointer">
+            2. Pieza faltante
+          </button>
+          <button type="button" onclick="enviarRapido('3')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-border text-slate-700 hover:border-navy hover:text-navy transition-colors cursor-pointer">
+            3. Consultar caso
+          </button>
+          <button type="button" onclick="enviarRapido('4')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-sand-border text-slate-700 hover:border-navy hover:text-navy transition-colors cursor-pointer">
+            4. Hablar con coordinador
+          </button>
+          <button type="button" onclick="enviarRapido('menu')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium bg-navy-soft text-navy hover:bg-navy hover:text-white transition-colors cursor-pointer">
+            Menu
+          </button>
+        </div>
+
+        <!-- Caja de entrada de mensaje -->
+        <form id="chatForm" onsubmit="manejarEnvioFormulario(event)" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+          <input
+            id="messageInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Escribe tu mensaje o selecciona una opción (1-4)..."
+            class="flex-1 px-4 py-3 rounded-xl border border-slate-300 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-navy focus:border-navy"
+          />
+          <button
+            id="sendBtn"
+            type="submit"
+            class="px-5 py-3 rounded-xl bg-navy hover:bg-navy-light active:bg-navy-dark text-white text-sm font-semibold transition-colors flex items-center gap-2 shrink-0 cursor-pointer"
+          >
+            <span>Enviar</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- COLUMNA DERECHA: Panel de Configuración e Inspector JSON (5 columnas en desktop) -->
+      <aside class="lg:col-span-5 space-y-5">
+
+        <!-- Tarjeta de Conexión y Modo -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Conexión & Entorno</h3>
+            <span id="connectionPill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+              Simulación Local
+            </span>
+          </div>
+
+          <!-- Interruptor Modo Simulación vs API Real -->
+          <div class="p-3.5 rounded-xl bg-sand-light border border-sand-border flex items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Modo de Ejecución</p>
+              <p id="modeHelperText" class="text-xs text-slate-600">Ejecuta la máquina de estados en el navegador sin servidor.</p>
+            </div>
+            <label class="inline-flex items-center cursor-pointer shrink-0">
+              <input id="apiModeToggle" type="checkbox" class="sr-only peer" onchange="alternarModoAPI()" />
+              <div class="relative w-12 h-6 bg-slate-300 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-navy rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy"></div>
+            </label>
+          </div>
+
+          <!-- URL del Endpoint -->
+          <div>
+            <label for="endpointInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Endpoint FastAPI (<code class="text-navy">/webhook/chat</code>)
+            </label>
+            <input
+              id="endpointInput"
+              type="text"
+              value="https://control-posventa.onrender.com/webhook/chat"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy"
+            />
+          </div>
+
+          <!-- ID de Usuario -->
+          <div>
+            <label for="userIdInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              Identificador de Sesión (<code class="text-navy">usuario_id</code>)
+            </label>
+            <div class="flex items-center gap-2">
+              <input
+                id="userIdInput"
+                type="text"
+                value="cliente_web_101"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy"
+              />
+              <button
+                type="button"
+                onclick="generarNuevoUsuario()"
+                class="px-3 py-2.5 rounded-xl bg-sand-light hover:bg-sand hover:text-white text-slate-800 border border-sand-border text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+              >
+                Nuevo Usuario
+              </button>
+            </div>
+          </div>
+
+          <!-- Nota sobre CORS en FastAPI -->
+          <div class="p-3 rounded-xl bg-navy-soft border border-navy/15 text-xs text-slate-700 leading-relaxed">
+            <strong class="text-navy">Nota para API Real:</strong> Si abres este archivo HTML directamente en tu navegador contra <code class="font-mono text-navy">127.0.0.1:8000</code>, habilita <code class="font-mono text-navy">CORSMiddleware</code> en FastAPI con <code class="font-mono text-navy">allow_origins=["*"]</code>.
+          </div>
+        </div>
+
+        <!-- Tarjeta Inspector JSON en Vivo -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-navy uppercase tracking-wider">Inspector JSON en Vivo</h3>
+              <p class="text-xs text-slate-500">Último <code class="font-mono">ticket_generado</code> o <code class="font-mono">accion</code> detectada</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="copyJsonBtn"
+                type="button"
+                onclick="copiarJSON()"
+                class="px-3 py-1.5 rounded-lg bg-navy text-white hover:bg-navy-light text-xs font-medium transition-colors cursor-pointer"
+              >
+                Copiar JSON
+              </button>
+            </div>
+          </div>
+
+          <!-- Etiqueta de evento reciente -->
+          <div id="eventBadgeContainer" class="hidden">
+            <span id="eventBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Ticket registrado
+            </span>
+          </div>
+
+          <!-- Visor JSON -->
+          <pre id="jsonInspector" class="bg-slate-900 text-slate-100 rounded-xl p-4 text-xs font-mono overflow-x-auto max-h-64 leading-relaxed">{
+  "estado": "Esperando interacción...",
+  "info": "Completa un flujo de garantía, faltante o escalamiento para ver el payload enviado a Google Sheets."
+}</pre>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL DE LA INTERFAZ Y SIMULADOR LOCAL
+    // =========================================================================
+    let usarApiReal = false;
+    let ultimoPayloadJson = null;
+
+    // Almacenamiento en memoria para el Modo Simulación Local (replica Python)
+    const sesionesSimuladas = {};
+    const ticketsSimulados = {
+      "GAR-1001": {
+        id_caso: "GAR-1001",
+        fecha_hora: "2026-12-16 08:30:00",
+        usuario_id: "cliente_demo",
+        tipo_solicitud: "garantia",
+        cliente: "Distribuidora Norte S.A.",
+        producto_modelo: "COMP-IND-500",
+        comprobante_ref: "FAC-88412",
+        resumen_falla: "Equipo no enciende tras instalación inicial",
+        requiere_validacion_fisica: false,
+        estado_derivacion: "Derivado a Taller Autorizado (sujeto a revisión técnica)"
+      }
+    };
+
+    const PALABRAS_ESCALAMIENTO = [
+      "humano", "asesor", "coordinador", "queja", "molesto",
+      "nota de credito", "reembolso", "gerente", "reclamo grave"
+    ];
+
+    // =========================================================================
+    // UTILIDADES DE INTERFAZ Y MENSAJERÍA
+    // =========================================================================
+    function obtenerHoraActual() {
+      const ahora = new Date();
+      return ahora.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function escaparHTML(texto) {
+      const div = document.createElement("div");
+      div.textContent = texto;
+      return div.innerHTML;
+    }
+
+    function agregarMensaje(remitente, texto, metadato = null) {
+      const contenedor = document.getElementById("chatMessages");
+      const wrapper = document.createElement("div");
+      const esUsuario = remitente === "usuario";
+
+      wrapper.className = `flex flex-col ${esUsuario ? "items-end" : "items-start"}`;
+
+      const burbujaClases = esUsuario
+        ? "bg-navy text-white rounded-2xl rounded-br-sm shadow-sm"
+        : "bg-white text-slate-800 border border-slate-200 rounded-2xl rounded-bl-sm shadow-sm";
+
+      let etiquetaExtra = "";
+      if (metadato && metadato.accion) {
+        etiquetaExtra = `
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900">
+              Acción: ${escaparHTML(metadato.accion)}
+            </span>
+          </div>
+        `;
+      } else if (metadato && metadato.ticket_generado) {
+        etiquetaExtra = `
+          <div class="mt-2 pt-2 border-t border-slate-100 flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-900">
+              Ticket: ${escaparHTML(metadato.ticket_generado.id_caso)}
+            </span>
+          </div>
+        `;
+      }
+
+      wrapper.innerHTML = `
+        <div class="max-w-[85%] sm:max-w-[78%] px-4 py-3 ${burbujaClases}">
+          <div class="text-sm whitespace-pre-line leading-relaxed">${escaparHTML(texto)}</div>
+          ${etiquetaExtra}
+        </div>
+        <span class="text-[11px] text-slate-400 mt-1 px-1">
+          ${esUsuario ? "Tú" : "Bot Posventa"} • ${obtenerHoraActual()}
+        </span>
+      `;
+
+      contenedor.appendChild(wrapper);
+      contenedor.scrollTop = contenedor.scrollHeight;
+    }
+
+    function actualizarInspectorJSON(data) {
+      const visor = document.getElementById("jsonInspector");
+      const badgeContainer = document.getElementById("eventBadgeContainer");
+      const badge = document.getElementById("eventBadge");
+
+      ultimoPayloadJson = data;
+      visor.textContent = JSON.stringify(data, null, 2);
+
+      if (data.ticket_generado) {
+        badgeContainer.classList.remove("hidden");
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+        badge.textContent = `Ticket Generado: ${data.ticket_generado.id_caso}`;
+      } else if (data.accion) {
+        badgeContainer.classList.remove("hidden");
+        badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200";
+        badge.textContent = `Acción Disparada: ${data.accion}`;
+      } else {
+        badgeContainer.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // CONTROLES DEL PANEL DE PRUEBAS
+    // =========================================================================
+    function alternarModoAPI() {
+      const toggle = document.getElementById("apiModeToggle");
+      usarApiReal = toggle.checked;
+
+      const headerBadge = document.getElementById("headerModeBadge");
+      const headerDot = document.getElementById("headerStatusDot");
+      const headerText = document.getElementById("headerStatusText");
+      const chatDot = document.getElementById("chatAvatarDot");
+      const chatSubtitle = document.getElementById("chatSubtitle");
+      const pill = document.getElementById("connectionPill");
+      const helper = document.getElementById("modeHelperText");
+
+      if (usarApiReal) {
+        headerBadge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
+        headerDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        headerText.textContent = "API Real Conectada";
+        chatDot.className = "absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-500 ring-2 ring-white";
+        chatSubtitle.textContent = "Conectado a FastAPI (/webhook/chat)";
+        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800";
+        pill.textContent = "API Real (/webhook/chat)";
+        helper.textContent = "Envía peticiones HTTP POST reales a tu servidor FastAPI y Google Sheets.";
+      } else {
+        headerBadge.className = "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-sand/20 text-sand border border-sand/40";
+        headerDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        headerText.textContent = "Modo Simulación Local";
+        chatDot.className = "absolute bottom-0 right-0 w-3 h-3 rounded-full bg-amber-400 ring-2 ring-white";
+        chatSubtitle.textContent = "Simulador local activo • Respuesta inmediata";
+        pill.className = "px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800";
+        pill.textContent = "Simulación Local";
+        helper.textContent = "Ejecuta la máquina de estados en el navegador sin servidor.";
+      }
+
+      reiniciarConversacion();
+    }
+
+    function generarNuevoUsuario() {
+      const aleatorio = Math.floor(1000 + Math.random() * 9000);
+      document.getElementById("userIdInput").value = `cliente_web_${aleatorio}`;
+      reiniciarConversacion();
+    }
+
+    function copiarJSON() {
+      const texto = document.getElementById("jsonInspector").textContent;
+      const areaTemp = document.createElement("textarea");
+      areaTemp.value = texto;
+      document.body.appendChild(areaTemp);
+      areaTemp.select();
+      try {
+        document.execCommand("copy");
+        const btn = document.getElementById("copyJsonBtn");
+        const original = btn.textContent;
+        btn.textContent = "¡Copiado!";
+        btn.classList.replace("bg-navy", "bg-emerald-700");
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.replace("bg-emerald-700", "bg-navy");
+        }, 1600);
+      } catch (err) {
+        console.error("No se pudo copiar el JSON:", err);
+      }
+      document.body.removeChild(areaTemp);
+    }
+
+    // =========================================================================
+    // MOTOR DE SIMULACIÓN LOCAL (IDÉNTICO AL FLUJO FASTAPI)
+    // =========================================================================
+    function generarIdSimulado(prefijo) {
+      const num = Object.keys(ticketsSimulados).length + 1001;
+      return `${prefijo}-${num}`;
+    }
+
+    function requiereEscalamiento(texto) {
+      const norm = texto.toLowerCase().trim();
+      return PALABRAS_ESCALAMIENTO.some((palabra) => norm.includes(palabra));
+    }
+
+    function procesarMensajeSimulado(uid, textoRaw) {
+      const texto = textoRaw.trim();
+
+      if (!sesionesSimuladas[uid] || ["hola", "menu", "inicio", "reiniciar"].includes(texto.toLowerCase())) {
+        sesionesSimuladas[uid] = { estado: "seleccion_tipo", datos: {} };
+        return {
+          respuesta:
+            "Hola, soy el asistente de Posventa. Selecciona una opción:\n" +
+            "1. Reportar garantía o falla técnica\n" +
+            "2. Reportar pieza faltante o daño en entrega\n" +
+            "3. Consultar estado de un caso (ej. prueba GAR-1001)\n" +
+            "4. Hablar con un coordinador"
+        };
+      }
+
+      const sesion = sesionesSimuladas[uid];
+      const estado = sesion.estado;
+      const datos = sesion.datos;
+
+      if (requiereEscalamiento(texto) && estado !== "escalado") {
+        sesion.estado = "escalado";
+        return {
+          respuesta:
+            "Entiendo tu solicitud. Estoy transfiriendo tu conversación a un " +
+            "Coordinador de Posventa para atención directa. Por favor indícanos " +
+            "tu nombre y número de factura o caso si aún no lo has compartido.",
+          accion: "ESCALAR_HUMANO",
+          contexto_acumulado: { ...datos }
+        };
+      }
+
+      if (estado === "seleccion_tipo") {
+        const mapa = { "1": "garantia", "2": "faltante", "3": "consulta", "4": "escalar" };
+        const seleccion = mapa[texto];
+        if (!seleccion) {
+          return { respuesta: "Por favor responde con un número del 1 al 4." };
+        }
+        if (seleccion === "consulta") {
+          sesion.estado = "pedir_consulta_id";
+          return { respuesta: "Indícame tu número de caso (ej. GAR-1001):" };
+        }
+        if (seleccion === "escalar") {
+          sesion.estado = "escalado";
+          return {
+            respuesta:
+              "Te comunicaré con un Coordinador de Posventa. " +
+              "Indícame tu nombre, empresa y motivo breve de la consulta:",
+            accion: "ESCALAR_HUMANO"
+          };
+        }
+        datos.tipo = seleccion;
+        sesion.estado = "pedir_cliente";
+        return { respuesta: "Indícame tu nombre completo o razón social:" };
+      }
+
+      if (estado === "pedir_cliente") {
+        datos.cliente = texto;
+        sesion.estado = "pedir_modelo";
+        return { respuesta: "¿Cuál es el modelo o código SKU del producto?" };
+      }
+
+      if (estado === "pedir_modelo") {
+        datos.modelo = texto;
+        sesion.estado = "pedir_factura";
+        return { respuesta: "Ingresa el número de factura o comprobante de compra:" };
+      }
+
+      if (estado === "pedir_factura") {
+        datos.factura = texto;
+        sesion.estado = "pedir_falla";
+        return {
+          respuesta:
+            "Describe brevemente la falla o pieza faltante " +
+            "(indica también si presenta golpe físico o humedad):"
+        };
+      }
+
+      if (estado === "pedir_falla") {
+        datos.falla = texto;
+        const prefijo = datos.tipo === "garantia" ? "GAR" : "LOG";
+        const ticketId = generarIdSimulado(prefijo);
+        const fallaLower = datos.falla.toLowerCase();
+        const alertaRevision = ["golpe", "caida", "caída", "mojado", "abierto", "roto"].some((k) =>
+          fallaLower.includes(k)
+        );
+
+        const ticket = {
+          id_caso: ticketId,
+          fecha_hora: new Date().toISOString().replace("T", " ").slice(0, 19),
+          usuario_id: uid,
+          tipo_solicitud: datos.tipo,
+          cliente: datos.cliente,
+          producto_modelo: datos.modelo,
+          comprobante_ref: datos.factura,
+          resumen_falla: datos.falla,
+          requiere_validacion_fisica: alertaRevision,
+          estado_derivacion:
+            datos.tipo === "garantia"
+              ? "Derivado a Taller Autorizado (sujeto a revisión técnica)"
+              : "Derivado a Coordinación de Posventa",
+          guardado_sheets: true
+        };
+
+        ticketsSimulados[ticketId] = ticket;
+        delete sesionesSimuladas[uid];
+
+        const notaPolitica = alertaRevision
+          ? "\nNota: La cobertura final queda sujeta a diagnóstico técnico físico."
+          : "";
+
+        return {
+          respuesta:
+            `Caso registrado con éxito.\n` +
+            `• Ticket: ${ticket.id_caso}\n` +
+            `• Producto: ${ticket.producto_modelo}\n` +
+            `• Factura: ${ticket.comprobante_ref}\n` +
+            `• Estado: ${ticket.estado_derivacion}\n` +
+            `Tiempo estimado de respuesta inicial: 24 horas hábiles.${notaPolitica}`,
+          ticket_generado: ticket
+        };
+      }
+
+      if (estado === "pedir_consulta_id") {
+        const codigo = texto.toUpperCase();
+        const caso = ticketsSimulados[codigo];
+        delete sesionesSimuladas[uid];
+
+        if (!caso) {
+          return {
+            respuesta:
+              `No encontré el caso ${codigo} en el sistema. Verifica el código ` +
+              `o escribe 'menu' para iniciar una nueva consulta.`
+          };
+        }
+        return {
+          respuesta:
+            `Estado del caso ${caso.id_caso}:\n` +
+            `• Cliente: ${caso.cliente}\n` +
+            `• Producto: ${caso.producto_modelo}\n` +
+            `• Estatus actual: ${caso.estado_derivacion}\n` +
+            `• Registrado: ${caso.fecha_hora}`
+        };
+      }
+
+      if (estado === "escalado") {
+        const ticketEscalado = {
+          id_caso: generarIdSimulado("ESC"),
+          fecha_hora: new Date().toISOString().replace("T", " ").slice(0, 19),
+          usuario_id: uid,
+          tipo_solicitud: "escalamiento",
+          cliente: datos.cliente || "No especificado",
+          producto_modelo: datos.modelo || "No especificado",
+          comprobante_ref: datos.factura || "No especificado",
+          resumen_falla: texto,
+          requiere_validacion_fisica: false,
+          estado_derivacion: "Escalado a Coordinador de Posventa",
+          guardado_sheets: true
+        };
+        ticketsSimulados[ticketEscalado.id_caso] = ticketEscalado;
+        delete sesionesSimuladas[uid];
+
+        return {
+          respuesta:
+            `Gracias. Registramos el escalamiento con código ${ticketEscalado.id_caso} ` +
+            `para atención directa del Coordinador de Posventa.`,
+          accion: "NOTIFICAR_COORDINADOR",
+          ticket_generado: ticketEscalado
+        };
+      }
+
+      return { respuesta: "Escribe 'menu' para reiniciar." };
+    }
+
+    // =========================================================================
+    // ENVÍO DE MENSAJES (API REAL O SIMULADOR)
+    // =========================================================================
+    async function enviarMensaje(texto) {
+      const limpio = texto.trim();
+      if (!limpio) return;
+
+      const uid = document.getElementById("userIdInput").value.trim() || "cliente_web_101";
+      const endpoint = document.getElementById("endpointInput").value.trim();
+
+      agregarMensaje("usuario", limpio);
+
+      if (!usarApiReal) {
+        const data = procesarMensajeSimulado(uid, limpio);
+        agregarMensaje("bot", data.respuesta, data);
+        actualizarInspectorJSON(data);
+        return;
+      }
+
+      // Modo API Real con FastAPI
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.disabled = true;
+      sendBtn.classList.add("opacity-60");
+
+      try {
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ usuario_id: uid, texto: limpio })
+        });
+
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status} - ${resp.statusText}`);
+        }
+
+        const data = await resp.json();
+        agregarMensaje("bot", data.respuesta || "(Sin campo 'respuesta' en JSON)", data);
+        actualizarInspectorJSON(data);
+      } catch (error) {
+        const errorPayload = {
+          error_conexion: true,
+          detalle: error.message,
+          sugerencia: "Verifica que uvicorn esté ejecutándose y que CORSMiddleware esté habilitado en FastAPI."
+        };
+        agregarMensaje(
+          "bot",
+          `No se pudo conectar con ${endpoint}.\nDetalle: ${error.message}\n\nAsegúrate de tener activo tu servidor FastAPI o cambia a Modo Simulación Local.`
+        );
+        actualizarInspectorJSON(errorPayload);
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.classList.remove("opacity-60");
+      }
+    }
+
+    function manejarEnvioFormulario(evento) {
+      evento.preventDefault();
+      const input = document.getElementById("messageInput");
+      const texto = input.value;
+      input.value = "";
+      enviarMensaje(texto);
+      input.focus();
+    }
+
+    function enviarRapido(valor) {
+      enviarMensaje(valor);
+    }
+
+    function reiniciarConversacion() {
+      const contenedor = document.getElementById("chatMessages");
+      contenedor.innerHTML = "";
+      enviarMensaje("hola");
+    }
+
+    // Inicializar conversación al cargar la página
+    window.addEventListener("DOMContentLoaded", () => {
+      reiniciarConversacion();
+    });
+  </script>
+</body>
+</html>
